@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: orderflow-worker-config
+  namespace: orderflow
+
+data:
+  QUEUE_URL: https://sqs.us-east-1.amazonaws.com/258109618781/orderflow-orders
+
+  TOPIC_ARN: arn:aws:sns:us-east-1:258109618781:orderflow-notifications

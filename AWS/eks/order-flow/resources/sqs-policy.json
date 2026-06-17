@@ -1,0 +1,7 @@
+{
+  "Effect": "Allow",
+  "Action": [
+    "sqs:SendMessage"
+  ],
+  "Resource": "arn:aws:sqs:us-east-1:258109618781:orderflow-orders"
+}

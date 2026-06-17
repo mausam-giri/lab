@@ -1,0 +1,60 @@
+# Put Item
+{
+    "TableName": "cloudraiser-iot"
+    "Item": {
+        "No": { "S": "$input.path('$.no')" },
+        "Systolic": { "S": "$input.path('$.systolic')" },
+        "Diastolic": { "S": "$input.path('$.diastolic')" },
+        "Score": { "N": "$input.path('$.score')" },
+    }
+}
+
+# Get Statement
+
+{
+    "TableName": "cloudraiser-iot",
+    "Key": {
+        "No": {
+            "S": "$input.params('no')"
+        }
+    }
+}
+
+# Query Statement
+
+{
+    "TableName": "cloudraiser-iot",
+    "KeyConditionExpression": "No = :no",
+    "ExpressionAttributeValues": {
+        ":no": { "S": "$input.params('no')" }
+    }
+}
+
+## With Index
+{
+    "TableName": "cloudraiser-iot",
+    "IndexName": "score-index"
+    "KeyConditionExpression": "Score = :score",
+    "ExpressionAttributeValues": {
+        ":score": { "S": "$input.params('score')" }
+    }
+}
+
+
+#
+{"Count":1,"Items":[{"Diastolic":{"S":"80"},"No":{"S":"001"},"Systolic":{"S":"120"},"Score":{"N":"10"}}],"ScannedCount":1}
+
+## Integration Response
+
+#set($inputRoot = $input.path('$'))
+{
+    "records": [
+        #foreach($elem in $inputRoot.Items) {
+            "No": "$elem.No.S",
+            "Systolic": "$elem.Systolic.S",
+            "Diastolic": "$elem.Diastolic.S",
+            "Score": "$elem.Score.N"
+        }#if($foreach.hasNext),#end
+	#end
+    ]
+}

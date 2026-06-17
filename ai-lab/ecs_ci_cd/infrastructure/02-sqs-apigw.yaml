@@ -1,0 +1,88 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Infrastructure Phase 02: SQS Queue and API Gateway Integration'
+
+Resources:
+  WorkerQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub '${AWS::StackName}-WorkerQueue'
+      VisibilityTimeout: 30
+
+  # API Gateway to SQS Integration
+  ApiGatewayRestApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub '${AWS::StackName}-API'
+      Description: API to ingest messages into SQS
+
+  ApiResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      ParentId: !GetAtt ApiGatewayRestApi.RootResourceId
+      PathPart: ingest
+      RestApiId: !Ref ApiGatewayRestApi
+
+  ApiGatewayRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2010-09-09'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ApiSqsPolicy
+          PolicyDocument:
+            Version: '2010-09-09'
+            Statement:
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt WorkerQueue.Arn
+
+  ApiMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      AuthorizationType: NONE
+      HttpMethod: POST
+      ResourceId: !Ref ApiResource
+      RestApiId: !Ref ApiGatewayRestApi
+      Integration:
+        Type: AWS
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:sqs:path/${AWS::AccountId}/${WorkerQueue.QueueName}'
+        Credentials: !GetAtt ApiGatewayRole.Arn
+        RequestParameters:
+          'integration.request.header.Content-Type': "'application/x-www-form-urlencoded'"
+        RequestTemplates:
+          'application/json': 'Action=SendMessage&MessageBody=$util.urlEncode($input.body)'
+        IntegrationResponses:
+          - StatusCode: '200'
+            ResponseTemplates:
+              'application/json': '{"status": "Message enqueued"}'
+      MethodResponses:
+        - StatusCode: '200'
+
+  ApiDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn: ApiMethod
+    Properties:
+      RestApiId: !Ref ApiGatewayRestApi
+      StageName: prod
+
+Outputs:
+  QueueUrl:
+    Value: !Ref WorkerQueue
+    Export:
+      Name: !Sub '${AWS::StackName}-QueueUrl'
+  QueueArn:
+    Value: !GetAtt WorkerQueue.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-QueueArn'
+  QueueName:
+    Value: !GetAtt WorkerQueue.QueueName
+    Export:
+      Name: !Sub '${AWS::StackName}-QueueName'
+  ApiEndpoint:
+    Value: !Sub 'https://${ApiGatewayRestApi}.execute-api.${AWS::Region}.amazonaws.com/prod/ingest'

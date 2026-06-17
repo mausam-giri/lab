@@ -1,0 +1,30 @@
+
+<html>
+<head>
+    <title>Sample App</title>
+</head>
+<body>
+    <h1>Frontend</h1>
+
+    <button onclick="callApi()">
+        Call Backend
+    </button>
+
+    <pre id="result"></pre>
+
+    <script>
+        async function callApi() {
+
+            const res = await fetch(
+                "http://backend-service:5000/"
+            );
+
+            const data = await res.json();
+
+            document.getElementById("result")
+                .innerText = JSON.stringify(data);
+        }
+    </script>
+
+</body>
+</html>

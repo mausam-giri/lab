@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orderflow-api-config
+  namespace: orderflow
+
+data:
+  AWS_REGION: "us-east-1"
+  DB_SECRET_ARN: "arn:aws:secretsmanager:us-east-1:258109618781:secret:rds!db-e0a733b7-fb03-4d96-b215-79b69b0f9814-fSibAZ"
+
+  DB_HOST: orderflow-db.ck742mg26htm.us-east-1.rds.amazonaws.com
+  DB_PORT: "5432"
+  DB_NAME: orderflow
+
+  SQS_QUEUE_URL: https://sqs.us-east-1.amazonaws.com/258109618781/orderflow-orders
+  
+  QUEUE_URL: https://sqs.us-east-1.amazonaws.com/258109618781/orderflow-orders
+  TOPIC_ARN: arn:aws:sns:us-east-1:258109618781:orderflow-notifications

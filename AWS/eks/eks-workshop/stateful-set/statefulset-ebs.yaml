@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql-ebs
+  namespace: database
+  labels:
+    app: mysql
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql-ebs
+  template:
+    metadata:
+      labels:
+        app: mysql-ebs
+    spec:
+      containers:
+        - name: mysql-app
+          image: public.ecr.aws/docker/library/mysql:8.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: mysql-port
+              containerPort: 3306
+          envFrom:
+            - secretRef:
+                name: mysql-secret
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+
+volumeClaimTemplates:
+  - metadata:
+      name: mysql-data
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 5Gi

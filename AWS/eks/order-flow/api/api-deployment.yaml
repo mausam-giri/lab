@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orderflow-api
+  namespace: orderflow
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: orderflow-api
+
+  template:
+    metadata:
+      labels:
+        app: orderflow-api
+
+    spec:
+      # added service account to access secrets manager
+      serviceAccountName: orderflow-api
+      containers:
+      - name: api
+        image: 258109618781.dkr.ecr.us-east-1.amazonaws.com/orderflow/api:v4
+        imagePullPolicy: IfNotPresent
+
+        envFrom:
+        - configMapRef:
+            name: orderflow-api-config
+
+        ports:
+        - containerPort: 5000
+
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "36Mi"
+
+          limits:
+            cpu: "25m"
+            memory: "72Mi"
+
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+
+          initialDelaySeconds: 15
+          periodSeconds: 10
+
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+
+          initialDelaySeconds: 5
+          periodSeconds: 5

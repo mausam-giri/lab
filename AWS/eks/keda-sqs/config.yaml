@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keda-sqs-config
+  namespace: keda-sqs-guidance
+data:
+  awsRegion: us-east-1
+  awsAccountId: "258109618781"
+  sqsQueueName: "test-queue"
+  sqsQueueUrl: "https://sqs.us-east-1.amazonaws.com/258109618781/test-queue"
+  deploymentName: sqs-consumer-backend
+  queueLengthThreshold: "5"

@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: orderflow-worker
+  namespace: orderflow
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: orderflow-worker
+
+  template:
+    metadata:
+      labels:
+        app: orderflow-worker
+
+    spec:
+      serviceAccountName: orderflow-worker
+
+      containers:
+      - name: worker
+
+        image: 258109618781.dkr.ecr.us-east-1.amazonaws.com/orderflow/worker:v2
+
+        envFrom:
+        - configMapRef:
+            name: orderflow-worker-config
+
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+
+          limits:
+            cpu: 100m
+            memory: 128Mi

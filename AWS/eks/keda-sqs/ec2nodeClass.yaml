@@ -1,0 +1,23 @@
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: default
+spec:
+  # AL2023 is the recommended modern default for EKS
+  amiFamily: AL2023
+  
+  amiSelectorTerms:
+    - tags:
+        environment: "production-approved"
+  
+  # The role the actual EC2 instances will assume
+  role: "KarpenterNodeRole-labCluster"
+  
+  # Karpenter will automatically discover subnets and security groups 
+  # that are tagged with karpenter.sh/discovery: [Your-Cluster-Name]
+  subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "lab-cluster"
+  securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "lab-cluster"

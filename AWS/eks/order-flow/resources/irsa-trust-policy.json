@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::258109618781:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/9E5BF012990EDC302D69D42B754B08D3"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "oidc.eks.us-east-1.amazonaws.com/id/9E5BF012990EDC302D69D42B754B08D3:sub": "system:serviceaccount:orderflow:orderflow-api",
+          "oidc.eks.us-east-1.amazonaws.com/id/9E5BF012990EDC302D69D42B754B08D3:aud": "sts.amazonaws.com"
+        }
+      }
+    }
+  ]
+}

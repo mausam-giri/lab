@@ -1,0 +1,9 @@
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: sqs-trigger-auth
+  namespace: keda-sqs-guidance
+spec:
+  podIdentity:
+    provider: aws
+    roleArn: arn:aws:iam::258109618781:role/sqs-keda-pod

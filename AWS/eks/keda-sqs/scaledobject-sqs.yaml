@@ -1,0 +1,22 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: sqsconsumer-hpa
+  namespace: keda-sqs-guidance
+spec:
+  scaleTargetRef:
+    name: sqs-consumer-backend
+  minReplicaCount: 0
+  maxReplicaCount: 2
+  pollingInterval: 30 
+  cooldownPeriod:  10 
+  triggers:
+    - type: aws-sqs-queue
+      metadata:
+        queueURL: "https://sqs.us-east-1.amazonaws.com/258109618781/test-queue"
+        activationQueueLength: "0"
+        queueLength: "5"
+        awsRegion: "us-east-1"
+        identityOwner: operator
+      authenticationRef:
+        name: sqs-trigger-auth
